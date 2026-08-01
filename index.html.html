@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Management - Admin & Employee Portal</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --info: #0284c7;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+        }
+
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #38bdf8;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --border-color: #334155;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        
+        .login-box { max-width: 400px; margin: 80px auto; background: var(--card-bg); padding: 30px; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .login-box h2 { text-align: center; margin-bottom: 20px; }
+        
+        .header-flex { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--primary); padding-bottom: 10px; margin-bottom: 25px; }
+        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .card { background: var(--bg-color); padding: 15px; border-radius: 10px; border-left: 5px solid var(--primary); border: 1px solid var(--border-color); border-left-width: 5px; }
+        .card h4 { font-size: 12px; opacity: 0.7; text-transform: uppercase; margin-bottom: 6px; }
+        .card p { font-size: 20px; font-weight: bold; }
+        
+        .form-section { background: var(--bg-color); padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid var(--border-color); }
+        .form-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        input, select, button { padding: 10px; font-size: 14px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--card-bg); color: var(--text-color); }
+        input, select { flex: 1; min-width: 150px; }
+        button { background-color: var(--primary); color: white; border: none; cursor: pointer; font-weight: 600; }
+        button:hover { background-color: var(--primary-dark); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 25px; background: var(--card-bg); }
+        th, td { border: 1px solid var(--border-color); padding: 10px; text-align: center; font-size: 13px; }
+        th { background-color: var(--primary); color: white; text-transform: uppercase; font-size: 11px; }
+        
+        .btn-action { padding: 6px 10px; font-size: 12px; border-radius: 4px; }
+        .delete-btn { background-color: var(--danger); }
+        .expense-btn { background-color: var(--success); }
+        .track-btn { background-color: var(--info); }
+        .hidden { display: none !important; }
+        
+        .user-badge { background: var(--primary); color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+    </style>
+</head>
+<body data-theme="light">
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-box">
+    <h2>🔐 App Login</h2>
+    <div style="margin-bottom: 15px;">
+        <label for="loginRole">Role:</label>
+        <select id="loginRole" style="width: 100%; margin-top: 5px;">
+            <option value="admin">Admin Panel</option>
+            <option value="employee">Employee Panel</option>
+        </select>
+    </div>
+    <div style="margin-bottom: 15px;">
+        <label for="loginUser">Username:</label>
+        <input type="text" id="loginUser" placeholder="admin or employee" style="width: 100%; margin-top: 5px;">
+    </div>
+    <div style="margin-bottom: 20px;">
+        <label for="loginPass">Password:</label>
+        <input type="password" id="loginPass" placeholder="1234" style="width: 100%; margin-top: 5px;">
+    </div>
+    <button onclick="handleLogin()" style="width: 100%;">Login</button>
+    <p style="font-size: 11px; margin-top: 15px; color: gray; text-align: center;">
+        Default Admin: <b>admin / 1234</b><br>
+        Default Employee: <b>employee / 1234</b>
+    </p>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="mainDashboard" class="container hidden">
+    <div class="header-flex">
+        <div>
+            <h2>Enterprise Management System</h2>
+            <span id="roleBadge" class="user-badge">Role: Admin</span>
+        </div>
+        <div>
+            <button onclick="toggleDarkMode()" style="background: #475569; padding: 8px 12px; font-size: 12px;">🌓 Theme</button>
+            <button onclick="handleLogout()" style="background: var(--danger); padding: 8px 12px; font-size: 12px;">🚪 Logout</button>
+        </div>
+    </div>
+
+    <!-- ADMIN ONLY: Dashboard Cards -->
+    <div id="adminCards" class="dashboard-cards admin-only">
+        <div class="card">
+            <h4>Total Employees</h4>
+            <p id="dashTotalEmp">0</p>
+        </div>
+        <div class="card" style="border-left-color: var(--success);">
+            <h4>Total Payable Salary</h4>
+            <p id="dashTotalSalary">₹0</p>
+        </div>
+        <div class="card" style="border-left-color: var(--warning);">
+            <h4>Total Expenses</h4>
+            <p id="dashTotalExpense">₹0</p>
+        </div>
+    </div>
+
+    <!-- ADMIN ONLY: Register Employee -->
+    <div id="adminRegForm" class="form-section admin-only">
+        <h3 style="margin-bottom: 10px; font-size: 15px;">➕ Register New Employee</h3>
+        <div class="form-group">
+            <input type="text" id="employeeName" placeholder="Employee Name">
+            <input type="text" id="siteName" placeholder="Site / Location">
+            <input type="number" id="employeeSalary" placeholder="Daily Salary (₹)">
+            <input type="number" id="employeeSalaryAdvance" placeholder="Advance Taken (₹)" value="0">
+            <button onclick="addEmployee()">Register</button>
+        </div>
+    </div>
+
+    <!-- ATTENDANCE SECTION (Shared) -->
+    <h3 style="margin: 20px 0 10px;">📋 Attendance & Location Tracking</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Site</th>
+                <th class="admin-only">Salary/Day</th>
+                <th>Status & OT Hours</th>
+                <th>Location</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="employeeTableBody"></tbody>
+    </table>
+
+    <!-- ADMIN ONLY: Salary Summary -->
+    <div class="admin-only">
+        <h3 style="margin: 20px 0 10px;">💰 Salary Calculation & Payouts</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Present Days</th>
+                    <th>Base Salary</th>
+                    <th>OT Bonus</th>
+                    <th>Advance</th>
+                    <th>Net Payable</th>
+                </tr>
+            </thead>
+            <tbody id="salaryTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- EXPENSES SECTION -->
+    <div class="form-section">
+        <h3 style="margin-bottom: 10px; font-size: 15px;">💸 Daily Expense Entry</h3>
+        <div class="form-group">
+            <input type="text" id="expenseReason" placeholder="Description (Petrol/Food/Tools)">
+            <input type="number" id="expenseAmount" placeholder="Amount (₹)">
+            <button class="expense-btn" onclick="addExpense()">Save Expense</button>
+        </div>
+    </div>
+
+    <h3 style="margin: 20px 0 10px;">Expense History</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th class="admin-only">Action</th>
+            </tr>
+        </thead>
+        <tbody id="expenseTableBody"></tbody>
+    </table>
+</div>
+
+<script>
+    let currentUser = null;
+    let employees = JSON.parse(localStorage.getItem('ent_employees')) || [
+        { name: "Rahul Sharma", site: "Site A", salary: 800, salaryAdvance: 500 }
+    ];
+    let attendanceRecords = JSON.parse(localStorage.getItem('ent_attendance')) || [];
+    let expenses = JSON.parse(localStorage.getItem('ent_expenses')) || [];
+
+    function handleLogin() {
+        const role = document.getElementById('loginRole').value;
+        const user = document.getElementById('loginUser').value.trim();
+        const pass = document.getElementById('loginPass').value.trim();
+
+        if (pass !== '1234') {
+            alert('Invalid Password! Use 1234');
+            return;
+        }
+
+        currentUser = { role, name: user || role };
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainDashboard').classList.remove('hidden');
+        
+        applyRolePermissions();
+        renderApp();
+    }
+
+    function handleLogout() {
+        currentUser = null;
+        document.getElementById('mainDashboard').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function applyRolePermissions() {
+        const adminElements = document.querySelectorAll('.admin-only');
+        const roleBadge = document.getElementById('roleBadge');
+        
+        if (currentUser.role === 'admin') {
+            roleBadge.innerText = 'Role: Admin';
+            adminElements.forEach(el => el.classList.remove('hidden'));
+        } else {
+            roleBadge.innerText = `Role: Employee (${currentUser.name})`;
+            adminElements.forEach(el => el.classList.add('hidden'));
+        }
+    }
+
+    function toggleDarkMode() {
+        const body = document.body;
+        body.setAttribute('data-theme', body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    }
+
+    function renderApp() {
+        renderEmployees();
+        renderSalarySummary();
+        renderExpenses();
+        updateDashboardCards();
+    }
+
+    function renderEmployees() {
+        const tbody = document.getElementById('employeeTableBody');
+        tbody.innerHTML = '';
+        
+        let displayList = employees;
+        if (currentUser.role === 'employee') {
+            displayList = employees.filter(e => e.name.toLowerCase().includes(currentUser.name.toLowerCase()));
+            if (displayList.length === 0) displayList = employees; // Fallback
+        }
+
+        // We map actual employee indices from the main 'employees' array to keep actions aligned
+        displayList.forEach((emp) => {
+            const index = employees.indexOf(emp);
+            const isAdmin = currentUser.role === 'admin';
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${emp.name}</strong></td>
+                    <td>${emp.site}</td>
+                    ${isAdmin ? `<td>₹${emp.salary}</td>` : ''}
+                    <td>
+                        <select id="status_${index}" style="padding: 4px;">
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                            <option value="Leave">Leave</option>
+                        </select>
+                        <input type="number" id="ot_${index}" placeholder="OT Hrs" min="0" value="0" style="width: 60px; padding: 4px;">
+                    </td>
+                    <td><button class="btn-action track-btn" onclick="trackEmployee(${index})">📍 GPS</button></td>
+                    <td>
+                        <button class="btn-action" onclick="markAttendance(${index})">Save</button>
+                        ${isAdmin ? `<button class="btn-action delete-btn" onclick="deleteEmployee(${index})">Del</button>` : ''}
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function addEmployee() {
+        const name = document.getElementById('employeeName').value.trim();
+        const site = document.getElementById('siteName').value.trim();
+        const salary = parseFloat(document.getElementById('employeeSalary').value);
+        const salaryAdvance = parseFloat(document.getElementById('employeeSalaryAdvance').value) || 0;
+
+        if (!name || !site || isNaN(salary)) {
+            alert('Fill details correctly!');
+            return;
+        }
+
+        employees.push({ name, site, salary, salaryAdvance });
+        localStorage.setItem('ent_employees', JSON.stringify(employees));
+        document.getElementById('employeeName').value = '';
+        document.getElementById('siteName').value = '';
+        document.getElementById('employeeSalary').value = '';
+        document.getElementById('employeeSalaryAdvance').value = '0';
+        renderApp();
+    }
+
+    function deleteEmployee(index) {
+        if (confirm('Delete employee?')) {
+            const removedEmp = employees.splice(index, 1)[0];
+            // Remove employee's attendance records to keep local storage synced
+            attendanceRecords = attendanceRecords.filter(r => r.name !== removedEmp.name);
+            localStorage.setItem('ent_employees', JSON.stringify(employees));
+            localStorage.setItem('ent_attendance', JSON.stringify(attendanceRecords));
+            renderApp();
+        }
+    }
+
+    function markAttendance(index) {
+        const emp = employees[index];
+        const status = document.getElementById(`status_${index}`).value;
+        const otHours = parseFloat(document.getElementById(`ot_${index}`).value) || 0;
+
+        attendanceRecords.push({ 
+            date: new Date().toISOString().slice(0, 10), 
+            name: emp.name, 
+            status, 
+            otValue: otHours 
+        });
+        localStorage.setItem('ent_attendance', JSON.stringify(attendanceRecords));
+        renderApp();
+        alert('Attendance marked successfully!');
+    }
+
+    function trackEmployee(index) {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((pos) => {
+                alert(`Location captured: Lat ${pos.coords.latitude.toFixed(6)}, Long ${pos.coords.longitude.toFixed(6)}`);
+            }, () => alert('GPS Access Denied'));
+        }
+    }
+
+    function calculateTotalPayableSalary() {
+        return employees.reduce((acc, emp) => {
+            let empRecords = attendanceRecords.filter(r => r.name === emp.name);
+            let presentDays = empRecords.filter(r => r.status === 'Present').length;
+            let baseSalary = presentDays * emp.salary;
+            let otBonus = empRecords.reduce((sum, r) => sum + (r.otValue * (emp.salary / 8)), 0);
+            let netPayable = Math.max(0, (baseSalary + otBonus) - (emp.salaryAdvance || 0));
+            return acc + netPayable;
+        }, 0);
+    }
+
+    function renderSalarySummary() {
+        const tbody = document.getElementById('salaryTableBody');
+        tbody.innerHTML = '';
+        employees.forEach(emp => {
+            let empRecords = attendanceRecords.filter(r => r.name === emp.name);
+            let presentDays = empRecords.filter(r => r.status === 'Present').length;
+            let baseSalary = presentDays * emp.salary;
+            let otBonus = empRecords.reduce((sum, r) => sum + (r.otValue * (emp.salary / 8)), 0);
+            let netPayable = Math.max(0, (baseSalary + otBonus) - (emp.salaryAdvance || 0));
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${emp.name}</strong></td>
+                    <td>${presentDays}</td>
+                    <td>₹${baseSalary.toFixed(0)}</td>
+                    <td>₹${otBonus.toFixed(0)}</td>
+                    <td>₹${emp.salaryAdvance || 0}</td>
+                    <td><strong>₹${netPayable.toFixed(0)}</strong></td>
+                </tr>
+            `;
+        });
+    }
+
+    function addExpense() {
+        const reason = document.getElementById('expenseReason').value.trim();
+        const amount = parseFloat(document.getElementById('expenseAmount').value);
+
+        if (!reason || isNaN(amount)) {
+            alert('Fill expense details!');
+            return;
+        }
+
+        expenses.push({ date: new Date().toISOString().slice(0, 10), reason, amount });
+        localStorage.setItem('ent_expenses', JSON.stringify(expenses));
+        document.getElementById('expenseReason').value = '';
+        document.getElementById('expenseAmount').value = '';
+        renderApp();
+    }
+
+    function renderExpenses() {
+        const tbody = document.getElementById('expenseTableBody');
+        tbody.innerHTML = '';
+        expenses.forEach((exp, idx) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${exp.date}</td>
+                    <td>${exp.reason}</td>
+                    <td>₹${exp.amount}</td>
+                    ${currentUser.role === 'admin' ? `<td><button class="btn-action delete-btn" onclick="deleteExpense(${idx})">Del</button></td>` : ''}
+                </tr>
+            `;
+        });
+    }
+
+    function deleteExpense(idx) {
+        expenses.splice(idx, 1);
+        localStorage.setItem('ent_expenses', JSON.stringify(expenses));
+        renderApp();
+    }
+
+    function updateDashboardCards() {
+        document.getElementById('dashTotalEmp').innerText = employees.length;
+        
+        // Compute total payable salary dynamically for the dashboard card
+        let totalSalary = calculateTotalPayableSalary();
+        document.getElementById('dashTotalSalary').innerText = `₹${totalSalary.toFixed(0)}`;
+
+        let totalExp = expenses.reduce((sum, e) => sum + e.amount, 0);
+        document.getElementById('dashTotalExpense').innerText = `₹${totalExp}`;
+    }
+</script>
+</body>
+</html>
